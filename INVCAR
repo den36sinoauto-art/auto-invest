@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Восточный руль | Каталог авто из Китая</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+if (typeof XLSX === 'undefined') {
+    document.write('<script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');
+}
+</script>
+<style>
+:root {
+    --bg: #0b0b0b;
+    --card: rgba(21, 21, 21, 0.85);
+    --gold: #c5a059;
+    --gold-light: #e6c885;
+    --text: #ffffff;
+    --text2: #888888;
+    --red: #a33333;
+    --glass: rgba(255, 255, 255, 0.03);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body { 
+    font-family: system-ui, -apple-system, sans-serif; 
+    background: var(--bg); 
+    color: var(--text); 
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+}
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        linear-gradient(135deg, rgba(11,11,11,0.92) 0%, rgba(11,11,11,0.78) 50%, rgba(11,11,11,0.92) 100%),
+        url('https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat fixed;
+    z-index: -1;
+    animation: bgPulse 8s ease-in-out infinite alternate;
+}
+@keyframes bgPulse {
+    0% { filter: brightness(0.7) saturate(0.8); }
+    100% { filter: brightness(0.9) saturate(1.1); }
+}
+.glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.12;
+    z-index: -1;
+    pointer-events: none;
+}
+.glow-orb.top-right {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+    top: -150px;
+    right: -150px;
+    animation: floatOrb 12s ease-in-out infinite;
+}
+.glow-orb.bottom-left {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, #c44 0%, transparent 70%);
+    bottom: -100px;
+    left: -100px;
+    animation: floatOrb 15s ease-in-out infinite reverse;
+}
+@keyframes floatOrb {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25% { transform: translate(30px, -30px) scale(1.1); }
+    50% { transform: translate(-20px, 20px) scale(0.9); }
+    75% { transform: translate(10px, 10px) scale(1.05); }
+}
+header { 
+    padding: 20px 40px; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    background: rgba(10,10,10,0.65); 
+    border-bottom: 1px solid rgba(255,255,255,0.06); 
+    position: sticky; 
+    top: 0; 
+    z-index: 100; 
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+}
+.logo { 
+    font-size: 1.5rem; 
+    font-weight: 800; 
+    color: var(--gold); 
+    letter-spacing: 1px; 
+    text-shadow: 0 0 30px rgba(197,160,89,0.3);
+    position: relative;
+}
+.logo::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 40%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    border-radius: 2px;
+}
+.controls { display: flex; gap: 10px; align-items: center; }
+.btn { 
+    padding: 10px 20px; 
+    border-radius: 12px; 
+    border: 1px solid rgba(255,255,255,0.1); 
+    cursor: pointer; 
+    font-weight: 600; 
+    font-size: 0.9rem; 
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.btn-primary { 
+    background: linear-gradient(135deg, var(--red), #c0392b); 
+    color: #fff; 
+    border: none;
+    box-shadow: 0 4px 20px rgba(163,51,51,0.3);
+}
+.btn-primary:hover { 
+    transform: translateY(-2px); 
+    box-shadow: 0 8px 30px rgba(163,51,51,0.5);
+    background: linear-gradient(135deg, #c44, #e74c3c);
+}
+.btn-secondary { 
+    background: rgba(255,255,255,0.05); 
+    color: #fff; 
+    backdrop-filter: blur(10px);
+}
+.btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.2);
+}
+.status { font-size: 0.85rem; font-weight: 500; }
+.hero { 
+    text-align: center; 
+    padding: 80px 20px 50px; 
+    position: relative;
+}
+.hero::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 200px;
+    background: radial-gradient(ellipse, rgba(197,160,89,0.08) 0%, transparent 70%);
+    pointer-events: none;
+}
+.hero h1 { 
+    font-size: 3rem; 
+    margin-bottom: 15px; 
+    line-height: 1.2; 
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+.hero h1 span { 
+    color: var(--gold); 
+    position: relative;
+    display: inline-block;
+}
+.hero h1 span::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background: rgba(197,160,89,0.15);
+    border-radius: 4px;
+    z-index: -1;
+}
+.hero p {
+    color: var(--text2);
+    max-width: 600px;
+    margin: 0 auto;
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+.filters { 
+    max-width: 1200px; 
+    margin: 0 auto 30px; 
+    padding: 20px; 
+    background: rgba(21,21,21,0.7); 
+    border-radius: 16px; 
+    display: flex; 
+    gap: 12px; 
+    flex-wrap: wrap; 
+    align-items: flex-end; 
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+}
+.filters select, .filters input { 
+    flex: 1; 
+    min-width: 150px; 
+    background: rgba(11,11,11,0.7); 
+    border: 1px solid rgba(255,255,255,0.08); 
+    color: #fff; 
+    padding: 12px 16px; 
+    border-radius: 12px; 
+    font-size: 0.95rem; 
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+}
+.filters select:focus, .filters input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(197,160,89,0.1);
+}
+.grid { 
+    max-width: 1300px; 
+    margin: 0 auto; 
+    padding: 0 20px 40px; 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+    gap: 24px; 
+}
+.card { 
+    background: rgba(21,21,21,0.7); 
+    border-radius: 16px; 
+    overflow: hidden; 
+    border: 1px solid rgba(255,255,255,0.06); 
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+    cursor: pointer; 
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+.card:hover { 
+    transform: translateY(-8px); 
+    border-color: rgba(197,160,89,0.4); 
+    box-shadow: 0 20px 50px rgba(197,160,89,0.1), 0 4px 20px rgba(0,0,0,0.3);
+}
+.card-img { 
+    height: 200px; 
+    background: rgba(0,0,0,0.4); 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    color: #444; 
+    font-size: 2rem; 
+    position: relative; 
+    overflow: hidden; 
+}
+.card-img img { 
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover; 
+    transition: transform 0.5s;
+}
+.card:hover .card-img img {
+    transform: scale(1.05);
+}
+.card-img .placeholder-icon {
+    font-size: 4rem;
+    opacity: 0.3;
+}
+.badge { 
+    position: absolute; 
+    top: 12px; 
+    left: 12px; 
+    background: rgba(0,0,0,0.75); 
+    color: var(--gold); 
+    padding: 6px 12px; 
+    border-radius: 8px; 
+    font-size: 0.75rem; 
+    font-weight: 600; 
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(197,160,89,0.2);
+    letter-spacing: 0.3px;
+}
+.card-body { padding: 18px; }
+.card-title { 
+    font-size: 1.15rem; 
+    font-weight: 700; 
+    margin-bottom: 8px; 
+    letter-spacing: -0.3px;
+}
+.card-specs { 
+    font-size: 0.85rem; 
+    color: var(--text2); 
+    display: flex; 
+    justify-content: space-between; 
+    margin-bottom: 12px; 
+    gap: 8px;
+}
+.card-specs span {
+    background: rgba(255,255,255,0.03);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+.card-price { 
+    font-size: 1.4rem; 
+    font-weight: 800; 
+    color: var(--gold); 
+    text-shadow: 0 0 20px rgba(197,160,89,0.2);
+}
+.card-footer { 
+    padding: 14px 18px; 
+    background: rgba(0,0,0,0.3); 
+    display: flex; 
+    gap: 10px; 
+}
+.card-btn { 
+    flex: 1; 
+    text-align: center; 
+    padding: 10px; 
+    border-radius: 10px; 
+    text-decoration: none; 
+    font-size: 0.85rem; 
+    font-weight: 600; 
+    transition: all 0.3s; 
+}
+.btn-call { 
+    background: linear-gradient(135deg, var(--gold), #b8944f); 
+    color: #000; 
+    box-shadow: 0 4px 15px rgba(197,160,89,0.2);
+}
+.btn-call:hover {
+    box-shadow: 0 6px 25px rgba(197,160,89,0.4);
+    transform: translateY(-1px);
+}
+.btn-photo { 
+    background: rgba(255,255,255,0.05); 
+    color: var(--gold); 
+    border: 1px solid rgba(197,160,89,0.3); 
+}
+.btn-photo:hover {
+    background: rgba(197,160,89,0.1);
+    border-color: var(--gold);
+}
+.empty { 
+    grid-column: 1/-1; 
+    text-align: center; 
+    padding: 80px 20px; 
+    color: var(--text2); 
+    font-size: 1.2rem;
+}
+.pagination { 
+    max-width: 1300px; 
+    margin: 0 auto; 
+    padding: 0 20px 50px; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    gap: 8px; 
+    flex-wrap: wrap; 
+}
+.pagination button { 
+    padding: 10px 16px; 
+    border-radius: 10px; 
+    border: 1px solid rgba(255,255,255,0.08); 
+    background: rgba(21,21,21,0.7); 
+    color: #fff; 
+    cursor: pointer; 
+    font-size: 0.9rem; 
+    font-weight: 600; 
+    transition: all 0.3s; 
+    backdrop-filter: blur(10px);
+}
+.pagination button:hover:not(:disabled) { 
+    background: rgba(255,255,255,0.08); 
+    border-color: var(--gold); 
+    transform: translateY(-2px);
+}
+.pagination button:disabled { 
+    opacity: 0.3; 
+    cursor: default; 
+}
+.pagination button.active { 
+    background: linear-gradient(135deg, var(--gold), #b8944f); 
+    color: #000; 
+    border-color: var(--gold); 
+    box-shadow: 0 4px 15px rgba(197,160,89,0.3);
+}
+.pagination .page-info { 
+    color: var(--text2); 
+    font-size: 0.85rem; 
+    margin: 0 12px; 
+}
+.modal { 
+    display: none; 
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%; 
+    background: rgba(0,0,0,0.9); 
+    z-index: 200; 
+    align-items: center; 
+    justify-content: center; 
+    padding: 20px; 
+    backdrop-filter: blur(10px);
+}
+.modal.active { display: flex; }
+.modal-content { 
+    background: rgba(21,21,21,0.95); 
+    border-radius: 20px; 
+    max-width: 650px; 
+    width: 100%; 
+    max-height: 90vh; 
+    overflow-y: auto; 
+    position: relative; 
+    border: 1px solid rgba(255,255,255,0.1); 
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    animation: modalIn 0.3s ease-out;
+}
+@keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-close { 
+    position: absolute; 
+    top: 16px; 
+    right: 16px; 
+    background: rgba(255,255,255,0.08); 
+    color: #fff; 
+    border: none; 
+    width: 36px; 
+    height: 36px; 
+    border-radius: 50%; 
+    cursor: pointer; 
+    font-size: 1.2rem; 
+    z-index: 10; 
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+}
+.modal-close:hover {
+    background: rgba(255,255,255,0.15);
+    transform: rotate(90deg);
+}
+.modal-body { padding: 24px; }
+.modal-grid { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 12px; 
+    margin: 18px 0; 
+}
+.modal-item { 
+    background: rgba(255,255,255,0.03); 
+    padding: 14px; 
+    border-radius: 12px; 
+    border: 1px solid rgba(255,255,255,0.05);
+}
+.modal-label { 
+    font-size: 0.75rem; 
+    color: var(--text2); 
+    margin-bottom: 6px; 
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.modal-value { 
+    font-size: 1rem; 
+    font-weight: 600; 
+}
+.modal-img { 
+    width: 100%; 
+    height: 350px; 
+    object-fit: cover; 
+    border-radius: 16px 16px 0 0; 
+}
+@media(max-width: 600px) { 
+    header { flex-direction: column; gap: 15px; padding: 15px; } 
+    .filters { flex-direction: column; } 
+    .grid { grid-template-columns: 1fr; } 
+    .hero h1 { font-size: 2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="glow-orb top-right"></div>
+<div class="glow-orb bottom-left"></div>
+
+<header>
+  <div class="logo">ВОСТОЧНЫЙ РУЛЬ</div>
+  <div class="controls">
+    <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none">
+    <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">📥 Загрузить Excel</button>
+    <button class="btn btn-secondary" onclick="clearData()">🗑️ Очистить</button>
+    <span class="status" id="status" style="color:#888">Готово к загрузке</span>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Качественные авто<br>по <span>честным ценам</span></h1>
+  <p>Прямые поставки из Китая. Загрузите таблицу для обновления каталога.</p>
+</section>
+
+<div class="filters">
+  <input type="text" id="search" placeholder="🔍 Поиск марки или модели...">
+  <select id="brandFilter"><option value="">Все марки</option></select>
+  <select id="priceFilter">
+    <option value="">Любая цена</option>
+    <option value="0-100000">до 100 000 ¥</option>
+    <option value="100000-150000">100–150 тыс ¥</option>
+    <option value="150000-200000">150–200 тыс ¥</option>
+    <option value="200000-999999">от 200 тыс ¥</option>
+  </select>
+  <button class="btn btn-primary" onclick="applyFilters()">Найти</button>
+  <button class="btn btn-secondary" onclick="resetFilters()">Сброс</button>
+</div>
+
+<div class="grid" id="catalog"></div>
+<div class="pagination" id="pagination"></div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+let cars = [];
+let filtered = [];
+const ITEMS_PER_PAGE = 50;
+let currentPage = 1;
+
+function initApp() {
+    if (typeof XLSX === 'undefined') {
+        setStatus('❌ Ошибка загрузки библиотеки XLSX. Проверьте подключение к интернету.', '#f44');
+        return;
+    }
+}
+
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  
+  if (typeof XLSX === 'undefined') {
+      setStatus('❌ Библиотека XLSX не загружена. Обновите страницу.', '#f44');
+      return;
+  }
+  
+  setStatus('⏳ Чтение файла...', '#888');
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    try {
+      const data = new Uint8Array(evt.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const ws = workbook.Sheets[workbook.SheetNames[0]];
+      
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      
+      let headerIdx = -1;
+      const keywords = ['марка', 'модель', 'дата', 'vin', 'комплектация', 'цвет', 'пробег', 'состояние', 'двигатель', 'мощность', 'привод', 'стоимость', 'цена', 'фото'];
+      
+      for (let i = 0; i < rows.length; i++) {
+        const rowStr = rows[i].join(' ').toLowerCase();
+        if (keywords.some(k => rowStr.includes(k))) {
+          headerIdx = i;
+          break;
+        }
+      }
+      
+      if (headerIdx === -1) throw new Error('Не найдены заголовки таблицы. Убедитесь, что файл содержит колонки: Марка, Модель, Цена и т.д.');
+      
+      const headers = rows[headerIdx].map(h => String(h).toLowerCase().trim());
+      
+      const col = {
+        brand: headers.findIndex(h => h.includes('марка') || h.includes('make')),
+        model: headers.findIndex(h => h.includes('модель') || h.includes('model')),
+        year: headers.findIndex(h => h.includes('дата') || h.includes('выпуск') || h.includes('year')),
+        vin: headers.findIndex(h => h.includes('vin')),
+        trim: headers.findIndex(h => h.includes('комплектация') || h.includes('trim')),
+        color: headers.findIndex(h => h.includes('цвет') || h.includes('color')),
+        mile: headers.findIndex(h => h.includes('пробег') || h.includes('mileage')),
+        cond: headers.findIndex(h => h.includes('состояние') || h.includes('condition')),
+        engine: headers.findIndex(h => h.includes('двигатель') || h.includes('engine')),
+        power: headers.findIndex(h => h.includes('мощность') || h.includes('hp')),
+        drive: headers.findIndex(h => h.includes('привод') || h.includes('drive')),
+        price: headers.findIndex(h => h.includes('стоимость') || h.includes('цена') || h.includes('price')),
+        photo: headers.findIndex(h => h.includes('фото') || h.includes('photo') || h.includes('video'))
+      };
+
+      cars = [];
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || r.length === 0) continue;
+        
+        const brand = String(r[col.brand] || '').trim();
+        const model = String(r[col.model] || '').trim();
+        if (!brand && !model) continue;
+        
+        const priceRaw = String(r[col.price] || '');
+        const price = parseInt(priceRaw.replace(/[^\d]/g, '')) || 0;
+        
+        const mileRaw = String(r[col.mile] || '');
+        const mileage = mileRaw ? parseFloat(mileRaw).toLocaleString('ru-RU') + ' км' : '';
+        
+        const dateRaw = String(r[col.year] || '');
+        const year = dateRaw.split(/[\/\-\.]/)[0] || '';
+        
+        const cond = String(r[col.cond] || '').trim();
+        const isRepair = cond && !/original/i.test(cond);
+        
+        // Сохраняем оригинальную ссылку на фото
+        const photoLink = String(r[col.photo] || '').trim();
+        
+        cars.push({
+          id: i,
+          brand, model, year,
+          vin: String(r[col.vin] || ''),
+          trim: String(r[col.trim] || ''),
+          color: String(r[col.color] || ''),
+          mileage,
+          engine: String(r[col.engine] || ''),
+          power: String(r[col.power] || ''),
+          drive: String(r[col.drive] || '2WD'),
+          price,
+          condition: cond,
+          isRepair,
+          photo: photoLink,
+          imageUrl: null
+        });
+      }
+      
+      if (cars.length === 0) throw new Error('Таблица прочитана, но не найдено ни одного автомобиля.');
+      
+      filtered = [...cars];
+      currentPage = 1;
+      render();
+      updateFilters();
+      setStatus(`✅ Загружено ${cars.length} авто`, '#4caf50');
+      
+      // Загружаем фото асинхронно
+      loadImages();
+      
+    } catch (err) {
+      setStatus('❌ ' + err.message, '#f44');
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  this.value = '';
+});
+
+function setStatus(msg, color) {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.style.color = color;
+}
+
+async function loadImages() {
+  setStatus('📷 Загрузка фото...', '#ffcc00');
+  let loaded = 0;
+  let errors = 0;
+  
+  // Сначала проверяем, есть ли фото для загрузки
+  const carsWithPhotos = cars.filter(car => car.photo);
+  
+  if (carsWithPhotos.length === 0) {
+    setStatus(`✅ Загружено ${cars.length} авто (без фото)`, '#4caf50');
+    return;
+  }
+  
+  for (let i = 0; i < cars.length; i++) {
+    const car = cars[i];
+    if (!car.photo) continue;
+    
+    try {
+      // Пробуем разные способы получить фото
+      let imageUrl = null;
+      
+      // Если это ссылка на Яндекс.Диск
+      if (car.photo.includes('disk.yandex')) {
+        imageUrl = await getImageFromYandexDisk(car.photo);
+      } 
+      // Если это прямая ссылка на изображение
+      else if (car.photo.match(/\.(jpg|jpeg|png|gif|webp)(\?|$)/i)) {
+        imageUrl = car.photo;
+      }
+      // Если это ссылка на папку или другой ресурс
+      else {
+        // Пробуем использовать как прямую ссылку
+        imageUrl = car.photo;
+      }
+      
+      if (imageUrl) {
+        // Проверяем, что ссылка действительно работает
+        const isValid = await checkImageUrl(imageUrl);
+        if (isValid) {
+          car.imageUrl = imageUrl;
+          loaded++;
+        } else {
+          console.log('Image URL not valid:', imageUrl);
+        }
+      }
+    } catch (e) {
+      errors++;
+      console.log('Failed to load image for', car.brand, car.model, e);
+    }
+    
+    // Обновляем отображение каждые 5 машин
+    if (i % 5 === 0 || i === cars.length - 1) {
+      setStatus(`📷 Загружено фото: ${loaded}/${carsWithPhotos.length}`, '#ffcc00');
+      render();
+    }
+  }
+  
+  setStatus(`✅ Загружено ${loaded} фото из ${carsWithPhotos.length} авто`, '#4caf50');
+  render();
+}
+
+async function checkImageUrl(url) {
+  try {
+    const response = await fetch(url, { method: 'HEAD', mode: 'no-cors' });
+    return true; // Если нет ошибки, считаем что URL рабочий
+  } catch (e) {
+    return false;
+  }
+}
+
+async function getImageFromYandexDisk(folderUrl) {
+  try {
+    // Пробуем разные форматы ссылок Яндекс.Диска
+    let match = folderUrl.match(/disk\.yandex\.(com|ru)\/d\/([^\/\?]+)/);
+    if (!match) {
+      match = folderUrl.match(/disk\.yandex\.(com|ru)\/i\/([^\/\?]+)/);
+    }
+    if (!match) {
+      match = folderUrl.match(/yadi\.sk\/d\/([^\/\?]+)/);
+    }
+    if (!match) {
+      match = folderUrl.match(/yadi\.sk\/i\/([^\/\?]+)/);
+    }
+    
+    if (!match) return null;
+    
+    const folderId = match[2] || match[1];
+    const apiUrl = `https://cloud-api.yandex.net/v1/disk/public/resources?public_key=https://disk.yandex.com/d/${folderId}&limit=20`;
+    
+    const response = await fetch(apiUrl);
+    if (!response.ok) return null;
+    
+    const data = await response.json();
+    
+    if (data.type === 'file' && data.file) {
+      // Это файл, а не папка
+      return data.file;
+    }
+    
+    if (data._embedded && data._embedded.items && data._embedded.items.length > 0) {
+      // Ищем первое изображение
+      const imageItem = data._embedded.items.find(item => 
+        item.type === 'file' && item.mime_type && item.mime_type.startsWith('image/')
+      );
+      return imageItem ? imageItem.file : null;
+    }
+    
+    return null;
+  } catch (e) {
+    console.log('Yandex Disk API error:', e);
+    return null;
+  }
+}
+
+function getPageData() {
+  const start = (currentPage - 1) * ITEMS_PER_PAGE;
+  const end = start + ITEMS_PER_PAGE;
+  return filtered.slice(start, end);
+}
+
+function getTotalPages() {
+  return Math.ceil(filtered.length / ITEMS_PER_PAGE);
+}
+
+function render() {
+  const grid = document.getElementById('catalog');
+  const pageData = getPageData();
+  
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty">📦 Автомобили не найдены. Загрузите таблицу или измените фильтры.</div>';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+  
+  grid.innerHTML = pageData.map(car => {
+    // Определяем, что показывать в качестве изображения
+    let imageHtml = '';
+    if (car.imageUrl) {
+      // Есть загруженное изображение
+      imageHtml = `<img src="${car.imageUrl}" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'placeholder-icon\\'>🚗</div>'">`;
+    } else if (car.photo) {
+      // Есть ссылка на фото, но оно еще не загружено
+      imageHtml = `<div class="placeholder-icon">📷</div>
+                   <div style="position: absolute; bottom: 10px; left: 10px; font-size: 0.7rem; color: var(--gold); background: rgba(0,0,0,0.7); padding: 4px 8px; border-radius: 4px;">Загрузка...</div>`;
+    } else {
+      // Нет фото
+      imageHtml = '<div class="placeholder-icon">🚗</div>';
+    }
+    
+    return `
+      <div class="card" onclick="openModal(${car.id})">
+        <div class="card-img">
+          ${imageHtml}
+          <div class="badge">${car.isRepair ? '🔧 Ремонт' : '✅ Оригинал'}</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${car.brand} ${car.model}</div>
+          <div class="card-specs">
+            <span>${car.year || '—'}</span>
+            <span>${car.mileage || '0 км'}</span>
+            <span>${car.color || ''}</span>
+          </div>
+          <div class="card-price">${car.price.toLocaleString('ru-RU')} ¥</div>
+        </div>
+        <div class="card-footer">
+          <a href="#" class="card-btn btn-call" onclick="event.stopPropagation(); openModal(${car.id})">Подробнее</a>
+          ${car.photo ? `<a href="${car.photo}" target="_blank" class="card-btn btn-photo" onclick="event.stopPropagation()">📷 Фото</a>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+  
+  renderPagination();
+}
+
+function renderPagination() {
+  const pagination = document.getElementById('pagination');
+  const totalPages = getTotalPages();
+  
+  if (totalPages <= 1) {
+    pagination.innerHTML = '';
+    return;
+  }
+  
+  let html = '';
+  
+  html += `<button onclick="goToPage(1)" ${currentPage === 1 ? 'disabled' : ''}>«</button>`;
+  html += `<button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`;
+  
+  const startPage = Math.max(1, currentPage - 2);
+  const endPage = Math.min(totalPages, currentPage + 2);
+  
+  if (startPage > 1) {
+    html += `<button onclick="goToPage(1)">1</button>`;
+    if (startPage > 2) html += `<span class="page-info">...</span>`;
+  }
+  
+  for (let i = startPage; i <= endPage; i++) {
+    html += `<button onclick="goToPage(${i})" class="${i === currentPage ? 'active' : ''}">${i}</button>`;
+  }
+  
+  if (endPage < totalPages) {
+    if (endPage < totalPages - 1) html += `<span class="page-info">...</span>`;
+    html += `<button onclick="goToPage(${totalPages})">${totalPages}</button>`;
+  }
+  
+  html += `<button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>›</button>`;
+  html += `<button onclick="goToPage(${totalPages})" ${currentPage === totalPages ? 'disabled' : ''}>»</button>`;
+  
+  html += `<span class="page-info">${filtered.length} авто</span>`;
+  
+  pagination.innerHTML = html;
+}
+
+function goToPage(page) {
+  const totalPages = getTotalPages();
+  if (page < 1 || page > totalPages) return;
+  currentPage = page;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openModal(id) {
+  const car = cars.find(c => c.id === id);
+  if (!car) return;
+  
+  let modalImageHtml = '';
+  if (car.imageUrl) {
+    modalImageHtml = `<img src="${car.imageUrl}" class="modal-img" alt="${car.brand} ${car.model}" onerror="this.src='https://via.placeholder.com/400x250/1A1A1A/C9A94E?text=🚗'">`;
+  } else if (car.photo) {
+    modalImageHtml = `<div style="width:100%;height:300px;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;border-radius:16px 16px 0 0;">
+      <a href="${car.photo}" target="_blank" style="color:var(--gold);text-decoration:none;font-size:1.2rem;">📷 Открыть фото на Яндекс.Диске</a>
+    </div>`;
+  } else {
+    modalImageHtml = `<div style="width:100%;height:300px;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;font-size:4rem;border-radius:16px 16px 0 0;">🚗</div>`;
+  }
+  
+  document.getElementById('modalBody').innerHTML = `
+    ${modalImageHtml}
+    <h2 style="margin:20px 0 5px 0">${car.brand} ${car.model}</h2>
+    <p style="color:var(--text2); margin-bottom:15px; font-size:0.9rem">${car.trim || ''}</p>
+    <div class="modal-grid">
+      <div class="modal-item"><div class="modal-label">Год</div><div class="modal-value">${car.year || '—'}</div></div>
+      <div class="modal-item"><div class="modal-label">Пробег</div><div class="modal-value">${car.mileage || '0 км'}</div></div>
+      <div class="modal-item"><div class="modal-label">Цвет</div><div class="modal-value">${car.color || '—'}</div></div>
+      <div class="modal-item"><div class="modal-label">Двигатель</div><div class="modal-value">${car.engine || '—'}</div></div>
+      <div class="modal-item"><div class="modal-label">Мощность</div><div class="modal-value">${car.power || '—'}</div></div>
+      <div class="modal-item"><div class="modal-label">Привод</div><div class="modal-value">${car.drive}</div></div>
+      <div class="modal-item"><div class="modal-label">Состояние</div><div class="modal-value">${car.condition || '—'}</div></div>
+      <div class="modal-item"><div class="modal-label">VIN</div><div class="modal-value" style="font-size:0.8rem; word-break:break-all">${car.vin || '—'}</div></div>
+      <div class="modal-item" style="grid-column:1/-1; text-align:center; padding:15px">
+        <div class="modal-label">Цена</div>
+        <div class="modal-value" style="font-size:1.6rem; color:var(--gold)">${car.price.toLocaleString('ru-RU')} ¥</div>
+        <div style="font-size:0.75rem; color:var(--text2); margin-top:4px">DAP Уссурийск (+3000¥ за быструю доставку)</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:15px">
+      <a href="tel:+79991234567" class="card-btn btn-call" style="flex:1">📞 Позвонить</a>
+      ${car.photo ? `<a href="${car.photo}" target="_blank" class="card-btn btn-photo" style="flex:1">📁 Открыть папку с фото</a>` : ''}
+    </div>
+  `;
+  document.getElementById('modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() { 
+  document.getElementById('modal').classList.remove('active'); 
+  document.body.style.overflow = '';
+}
+document.getElementById('modal').addEventListener('click', function(e) { if(e.target===this) closeModal(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+function updateFilters() {
+  const brands = [...new Set(cars.map(c=>c.brand).filter(Boolean))].sort();
+  const sel = document.getElementById('brandFilter');
+  sel.innerHTML = '<option value="">Все марки</option>' + brands.map(b=>`<option value="${b}">${b}</option>`).join('');
+}
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const b = document.getElementById('brandFilter').value;
+  const p = document.getElementById('priceFilter').value;
+  
+  filtered = cars.filter(c => {
+    const text = (c.brand + ' ' + c.model + ' ' + c.trim).toLowerCase();
+    if (q && !text.includes(q)) return false;
+    if (b && c.brand !== b) return false;
+    if (p) {
+      const [min, max] = p.split('-').map(Number);
+      if (c.price < min || c.price > max) return false;
+    }
+    return true;
+  });
+  currentPage = 1;
+  render();
+}
+
+function resetFilters() {
+  document.getElementById('search').value = '';
+  document.getElementById('brandFilter').value = '';
+  document.getElementById('priceFilter').value = '';
+  filtered = [...cars];
+  currentPage = 1;
+  render();
+}
+
+function clearData() {
+  if(!confirm('Очистить каталог и сбросить фильтры?')) return;
+  cars = []; filtered = []; currentPage = 1; render(); updateFilters();
+  setStatus('Готово к загрузке', '#888');
+}
+
+document.getElementById('search').addEventListener('input', applyFilters);
+document.getElementById('brandFilter').addEventListener('change', applyFilters);
+document.getElementById('priceFilter').addEventListener('change', applyFilters);
+
+window.addEventListener('load', initApp);
+</script>
+</body>
+</html>
